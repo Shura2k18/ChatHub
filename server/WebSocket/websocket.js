@@ -10,7 +10,6 @@ import UserContactsModel from "../models/user-contacts-model.js"
 
 //Online
 export const getRelevantUsers = async (userId) => {
-  // 1. Получаем пользователей, у которых userId есть в контактах
   const usersWhoAddedMe = await UserContactsModel.find({
     "contacts.contactId": userId,
   }).select("userId")
@@ -18,7 +17,6 @@ export const getRelevantUsers = async (userId) => {
     user.userId.toString(),
   )
 
-  // 2. Получаем контакты пользователя (если он сам кого-то добавил)
   const userContacts = await UserContactsModel.findOne({ userId }).select(
     "contacts",
   )
@@ -26,7 +24,6 @@ export const getRelevantUsers = async (userId) => {
     ? userContacts.contacts.map((c) => c.contactId.toString())
     : []
 
-  // 3. Получаем участников групп пользователя
   const chatroomUsers = await RoompersistModel.find({ user: userId }).select(
     "chatroomId",
   )
@@ -37,14 +34,12 @@ export const getRelevantUsers = async (userId) => {
   }).select("user")
   const groupUsers = roomMembers.map((member) => member.user.toString())
 
-  // 4. Объединяем всех в Set (чтобы убрать дубликаты)
   const relevantUsers = new Set([
     ...contacts,
     ...groupUsers,
     ...usersWhoAddedMeIds,
   ])
 
-  // Удаляем самого пользователя
   relevantUsers.delete(userId.toString())
 
   return Array.from(relevantUsers)
@@ -54,7 +49,6 @@ const getUserStatus = async (userId) => {
   return isOnline ? "online" : "offline"
 }
 
-//export let relevantUsers
 export let sessions
 export let io
 const startSocket = (server) => {
@@ -67,12 +61,8 @@ const startSocket = (server) => {
     },
     transports: ["websocket", "polling"],
   })
-  // io = io.of("/ws")
-  // io.set("transports", ["websocket", "polling"])
-  // io.set("origins", "*:*")
   io.use(async (socket, next) => {
     try {
-      // const accessToken = socket.handshake.auth.token.split(" ")[1]
       const accessToken = socket.handshake.query.token
       const userData = tokenService.validateAccessToken(accessToken)
       socket.user = userData
@@ -87,10 +77,8 @@ const startSocket = (server) => {
 
     console.log(relevantUsers)
 
-    // Отримуємо всі попередні сесії з Redis
     let activeSessions = await redisClient.sMembers(`onlineSessions:${userId}`)
 
-    // Видаляємо неактивні сесії (перевіряємо двічі з затримкою)
     for (const sessionId of activeSessions) {
       if (!io.sockets.sockets.has(sessionId)) {
         // Чекаємо трохи, щоб переконатися, що сесія точно неактивна
@@ -101,31 +89,24 @@ const startSocket = (server) => {
       }
     }
 
-    // Додаємо нову активну сесію
     await redisClient.sAdd(`onlineSessions:${userId}`, socket.id)
 
-    // Підписуємо на кімнату статуса
     socket.join(`status:${userId}`)
 
-    // Оновлюємо статус онлайн
     await redisClient.set(`online:${userId}`, "online", "EX", 300)
 
-    // Відправляємо статус усім, хто має бачити
     relevantUsers.forEach((id) => {
       io.to(`status:${id}`).emit("updateStatus", { userId, status: "online" })
     })
 
-    // Виводимо оновлений список сесій
     sessions = await redisClient.sMembers(`onlineSessions:${userId}`)
     console.log(`Active sessions for ${userId}:`, sessions)
 
-    // Перевірка статусу іншого користувача
     socket.on("checkUserStatus", async (targetUserId) => {
       const status = await getUserStatus(targetUserId)
       socket.emit("userStatusResponse", { userId: targetUserId, status })
     })
 
-    // Оновлюємо TTL кожну хвилину
     const interval = setInterval(async () => {
       if (await redisClient.exists(`online:${userId}`)) {
         await redisClient.expire(`online:${userId}`, 300)

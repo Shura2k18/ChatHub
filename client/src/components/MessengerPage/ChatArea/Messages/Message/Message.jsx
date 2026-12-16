@@ -35,7 +35,6 @@ export const Message = (props) => {
     (member) => member._id === sender._id,
   )
   const containerRef = useRef(null)
-  const [columns, setColumns] = useState(3)
 
   const fileType = props.data.messageType
   const [urls, setUrls] = useState([])
@@ -48,13 +47,13 @@ export const Message = (props) => {
 
   const extractUrls = (text) => {
     if (typeof text !== "string") {
-      return [] // Если это не строка, возвращаем пустой массив
+      return []
     }
     const urlRegex = /(https?:\/\/[^\s]+)/g
-    return text.match(urlRegex) || [] // Возвращаем массив ссылок или пустой массив
+    return text.match(urlRegex) || []
   }
   const isVideoUrl = (url) => {
-    return ReactPlayer.canPlay(url) // Проверяем, поддерживается ли видео
+    return ReactPlayer.canPlay(url)
   }
 
   useEffect(() => {
@@ -93,38 +92,6 @@ export const Message = (props) => {
     setMenuVisible(false)
   }
 
-  // useEffect(() => {
-  //   const resizeObserver = new ResizeObserver((entries) => {
-  //     const width = entries[0].contentRect.width
-  //
-  //     // Динамически меняем количество колонок в зависимости от ширины родителя
-  //     if (width < 300) {
-  //       setColumns(1)
-  //     } else if (width < 600) {
-  //       setColumns(2)
-  //     } else {
-  //       setColumns(3)
-  //     }
-  //   })
-  //
-  //   if (containerRef.current) {
-  //     resizeObserver.observe(containerRef.current)
-  //   }
-  //
-  //   return () => {
-  //     if (containerRef.current) {
-  //       resizeObserver.unobserve(containerRef.current)
-  //     }
-  //   }
-  // }, [])
-  //
-  // const isLandscape = (image) => {
-  //   // Проверяем ориентацию изображения (пример)
-  //   const img = new Image()
-  //   img.src = image
-  //   return img.width > img.height // Если ширина больше высоты — ландшафтная ориентация
-  // }
-
   return (
     <>
       <div
@@ -151,9 +118,6 @@ export const Message = (props) => {
             </p>
           )}
           <div className="messContainer" ref={containerRef}>
-            {/*Тест галереї в повідомленні (відправка багатьох фото)*/}
-            {/*<PhotosGallery images={images} />*/}
-
             {fileType === "image" && (
               <img
                 src={`${process.env.REACT_APP_SERVER_URL}${props.data.fileUrl}`}
@@ -207,10 +171,10 @@ export const Message = (props) => {
                 /
                 <button
                   onClick={() => {
-                    const link = document.createElement("a") // Создаем ссылку
-                    link.href = `${process.env.REACT_APP_SERVER_URL}${props.data.fileUrl}` // Устанавливаем путь к файлу
-                    link.download = props.data.fileUrl.split("/").pop() // Имя файла для скачивания
-                    link.click() // Инициируем клик по ссылке
+                    const link = document.createElement("a")
+                    link.href = `${process.env.REACT_APP_SERVER_URL}${props.data.fileUrl}`
+                    link.download = props.data.fileUrl.split("/").pop()
+                    link.click()
                   }}
                 >
                   Скачать

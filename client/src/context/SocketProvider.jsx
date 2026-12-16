@@ -7,7 +7,6 @@ export const SocketProvider = ({ children }) => {
   const [socketInstance, setSocketInstance] = useState(null)
   const [isConnected, setIsConnected] = useState(false)
 
-  // Функция для инициализации соединения
   const initSocket = useMemo(
     () => ({
       connect: () => {
@@ -21,9 +20,6 @@ export const SocketProvider = ({ children }) => {
           withCredentials: true,
           reconnection: true,
           query: { token },
-          // extraHeaders: {
-          //   Authorization: `Bearer ${token}`
-          // }
         })
 
         newSocket.on("connect", () => {

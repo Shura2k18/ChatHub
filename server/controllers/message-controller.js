@@ -21,19 +21,6 @@ class UserController {
       next(e)
     }
   }
-  async sendFile(req, res, next) {
-    try {
-      let fileData = req.file
-      if (!fileData) throw ApiError.BadRequest(`Wrong file type`)
-      const { chatroomId } = req.body
-      const fileUrl = `${process.env.API_URL}/uploads/chats/${chatroomId}/messages/${req.file.originalname}`
-      const user = req.user._id
-      const data = await messageService.sendFile(user, chatroomId, fileUrl)
-      return res.json(data)
-    } catch (e) {
-      next(e)
-    }
-  }
   async editMessage(req, res, next) {
     try {
       const errors = validationResult(req)
@@ -68,16 +55,6 @@ class UserController {
       next(e)
     }
   }
-  // async getMessages(req, res, next) {
-  //     try {
-  //         const chatroom = req.params.chatroom;
-  //         const user = req.user._id;
-  //         const data = await messageService.getMessages(user, chatroom);
-  //         return res.json(data);
-  //     } catch (e) {
-  //         next(e);
-  //     }
-  // }
   async getMessages(req, res, next) {
     try {
       const { chatroomId } = req.params

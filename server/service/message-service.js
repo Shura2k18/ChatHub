@@ -14,7 +14,7 @@ import { activeUploads } from "../middlewares/file-middleware.js"
 const stat = util.promisify(fs.stat)
 const rename = util.promisify(fs.rename)
 
-ffmpeg.setFfmpegPath(ffmpegStatic) // Указываем путь к ffmpeg
+ffmpeg.setFfmpegPath(ffmpegStatic)
 
 const generateThumbnail = (videoPath, outputPath) => {
   return new Promise((resolve, reject) => {
@@ -42,19 +42,18 @@ const waitForFile = async (filePath, timeout = 5000) => {
     try {
       const stats = await stat(filePath)
       if (stats.size === lastSize) {
-        return true // Файл більше не змінюється
+        return true
       }
       lastSize = stats.size
     } catch (error) {
-      if (error.code !== "ENOENT") throw error // Якщо файл не знайдено, чекаємо
+      if (error.code !== "ENOENT") throw error
     }
-    await new Promise((resolve) => setTimeout(resolve, 500)) // Чекаємо 500 мс
+    await new Promise((resolve) => setTimeout(resolve, 500))
   }
   console.log("Файл завершив запис, все нормально")
   throw new Error("Файл не завершив запис вчасно")
 }
 
-// Функція для безпечного переміщення файлу
 const moveFile = async (oldPath, newPath) => {
   await waitForFile(oldPath)
   console.log("Початток переміщення")
@@ -115,8 +114,6 @@ class MessageService {
         throw error
       }
     }
-    // let message = new MessageModel({ user, chatroomId, messageType, content })
-    // await message.save()
     let message = await createMessage({
       user,
       chatroomId,
@@ -130,7 +127,6 @@ class MessageService {
 
       const filePath = `${oldDir}/${fileUrl.originalname}`
 
-      // ✅ Проверяем, был ли файл успешно загружен
       if (!fs.existsSync(filePath)) {
         console.log(
           `⚠️ Файл ${filePath} не найден, возможно, загрузка была отменена`,
@@ -156,7 +152,6 @@ class MessageService {
         `${chatroomId}/messages/temp/${fileUrl.originalname}`,
       )
 
-      //fs.renameSync(`${oldDir}/${fileUrl.originalname}`, newFilePath)
       if (messageType === "video") {
         if (!thumbnail) {
           try {
@@ -180,7 +175,6 @@ class MessageService {
             `${oldDir}/${thumbnail.originalname}`,
             thumbnailNewPath,
           )
-          //fs.renameSync(`${oldDir}/${thumbnail.originalname}`, thumbnailNewPath)
           await MessageModel.updateOne(
             { _id: message._id },
             { $set: { fileUrl: newFilePath, thumbnail: thumbnailNewPath } },
@@ -215,19 +209,6 @@ class MessageService {
       userId: user,
     })
     return
-  }
-  async sendFile(user, chatroomId, message) {
-    await this.isChatAndUserAvailable(chatroomId, user)
-
-    await MessageModel.create({ user, chatroomId, message })
-    const mess = await MessageModel.findOne({
-      user,
-      chatroomId,
-      message,
-    }).populate("user")
-    const userDto = new UserDto(mess.user)
-    mess.user = userDto
-    return mess
   }
   async editMessage(user, chatroomId, message, messageId) {
     await this.isChatAndUserAvailable(chatroomId, user)
@@ -305,17 +286,6 @@ class MessageService {
       messageType: message.messageType,
     })
   }
-  // async getMessages(user, chatroomId) {
-  //     await this.isChatAndUserAvailable(chatroomId, user);
-
-  //     const messages = await MessageModel.find({chatroomId}).populate('user');
-  //     const mess = messages.map(mess => {
-  //         const userDto = new UserDto(mess.user)
-  //         mess.user = userDto
-  //         return mess
-  //     })
-  //     return mess
-  // }
   async getMessages(chatroomId, page, limit) {
     page = parseInt(page)
     limit = parseInt(limit)

@@ -13,18 +13,18 @@ const checkAndCreateFolder = (folderPath) => {
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     let folderPath = ""
-
+    console.log(req.originalUrl)
     switch (req.originalUrl) {
-      case "/user/updateImage":
+      case "/api/user/updateImage":
         folderPath = `uploads/users/${req.user._id}`
         break
-      case "/chatroom/createRoom":
+      case "/api/chatroom/createRoom":
         folderPath = "uploads/chats/temp"
         break
-      case "/chatroom/updateImage":
+      case "/api/chatroom/updateImage":
         folderPath = `uploads/chats/${req.body.chatroomId}`
         break
-      case "/message/sendMessage":
+      case "/api/message/sendMessage":
         folderPath = `uploads/chats/${req.body.chatroomId}/messages/temp`
         break
       default:

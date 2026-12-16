@@ -7,11 +7,9 @@ import messageController from "../controllers/message-controller.js"
 
 //Middlewares
 import authMiddleware from "../middlewares/auth-middleware.js"
+import { fileUploadMiddleware } from "../middlewares/file-middleware.js"
 
 import { body } from "express-validator"
-// import upload from "../middlewares/file-middleware.js"
-import { fileUploadMiddleware } from "../middlewares/file-middleware.js"
-import ApiError from "../exceptions/api-error.js"
 
 router.post(
   "/sendMessage",
