@@ -1,0 +1,23 @@
+{
+  "name": "chathub-v2",
+  "version": "2.0.0",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "build:shared": "npm run build -w @chathub/shared",
+    "dev:server": "npm run start:dev -w @chathub/server",
+    "dev:client": "npm run dev -w @chathub/client",
+    "build": "npm run build -w @chathub/shared && npm run build -w @chathub/server && npm run build -w @chathub/client",
+    "prisma:generate": "npm run prisma:generate -w @chathub/server"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  }
+}
